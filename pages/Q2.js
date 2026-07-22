@@ -8,12 +8,15 @@ exports.CustomerPage = class CustomerPage{
        this.selectName = page.locator('#userSelect');
        this.login_btn = page.locator('button[type="submit"].btn-default');
        this.accountno = page.locator('#accountSelect');
-       this.depositTab = page.getByRole('button', { name: 'Deposit' }).first();
-       this.withdrawl = page.getByRole('button', { name: 'Withdrawl' });
+       this.depositTab = page.getByRole('button', { name: 'Deposit' });
+       this.withdrawlTab = page.getByRole('button', { name: 'Withdrawl' });
+       //this.depositTab = page.locator('button[ng-click="deposit()"]');
+       //this.withdrawlTab = page.locator('button[ng-click="withdrawl()"]');
        this.transactions_btn = page.getByRole('button', { name: 'Transactions' });
        this.amountInput = page.getByPlaceholder('amount');
        this.deposit_btn = page.locator('button[type="submit"]');
-       this.withdrawl_btn = page.locator('button[type="submit"].btn-default');
+       this.withdrawl_btn = page.locator('button[type="submit"]');
+
     }
 
     async gotoCustomerPage(){
@@ -26,46 +29,40 @@ exports.CustomerPage = class CustomerPage{
 
    async performtransaction(amount, type){
 
-   if (type === 'Credit') {
-
      const InitialBalance = Number((await this.page.locator('div.center strong').nth(1).textContent()).trim());
+
+   let ExpectedBalance;
+
+   if (type === 'credit') {   
+     ExpectedBalance = InitialBalance + amount; 
+     console.log('Transaction type:', 'Credit','ExpectedBalance:', ExpectedBalance);
 
      await this.depositTab.click();
      await this.amountInput.fill(String(amount));
      await this.deposit_btn.click();
-   
-     const expectedValue = InitialBalance + amount; 
+     await expect(this.page.getByText('Deposit Successful')).toBeVisible();
 
-     const balanceValue = Number((await this.page.locator('div.center strong').nth(1).textContent()).trim());
-     console.log(balanceValue); 
+   } else if (type === 'debit') {
+     ExpectedBalance = InitialBalance - amount;
+     console.log('Transaction type:', 'Debit','ExpectedBalance:', ExpectedBalance);
 
-     if(balanceValue !== expectedValue){
-      throw new Error(`Balance mismatch. Expected: ${expectedValue}, Actual: ${balanceValue}`);
-     }
-     
-   } else if (type === 'Debit') {
-
-     const InitialBalance = Number((await this.page.locator('div.center strong').nth(1).textContent()).trim());
-
-     await this.withdrawl.click();
+     await this.withdrawlTab.click();
+     await this.page.waitForTimeout(1000);
      await this.amountInput.fill(String(amount));
      await this.withdrawl_btn.click();
-     
-     const expectedValue = InitialBalance - amount;
-
-     const balanceValue = Number((await this.page.locator('div.center strong').nth(1).textContent()).trim());
-     console.log(balanceValue); 
-
-     if(balanceValue !== expectedValue){
-      throw new Error(`Balance mismatch. Expected: ${expectedValue}, Actual: ${balanceValue}`);
-     }
 
    } else{
-      throw new Error('Invalid data: ${type}');
-      console.log('Invalid data: ${type}');
+      throw new Error(`Invalid transactions type: ${type}`);
+     
    }
-}
-}
-    
-   
+     
+      const ActualBalance = Number((await this.page.locator('div.center strong').nth(1).textContent()).trim());
+      console.log('ActualBalance:', ActualBalance);
+      expect(ActualBalance).toBe(ExpectedBalance);
 
+      if(ActualBalance !== ExpectedBalance){
+      throw new Error(`Balance mismatch. Expected: ${ExpectedBalance}, Actual: ${ActualBalance}`);
+     }
+
+   }
+}   

@@ -1,6 +1,6 @@
 //const{test, expect}= require('@playwright/test');
 const {test, expect} = require('@playwright/test');
-const {HomePage} = require('../pages/home');
+const {HomePage} = require('../pages/Q1');
 const fs = require('fs');
 const testdatapath = 'testdata/userdata.json';
 const testData = JSON.parse(fs.readFileSync(testdatapath, 'utf8'))
