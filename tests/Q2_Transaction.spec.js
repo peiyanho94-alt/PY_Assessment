@@ -10,8 +10,9 @@ test(`Verify current balance of account`,async({page})=>{
     await Customer.gotoCustomerPage();
 
  for (const entry of amountData){
+  await test.step(`Transaction : ${entry.amount} ${entry.type}`,async()=>{
     await Customer.performtransaction(entry.amount, entry.type);
-         
+       });   
   }
 });
 

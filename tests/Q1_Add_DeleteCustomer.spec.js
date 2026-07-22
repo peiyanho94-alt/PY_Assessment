@@ -12,15 +12,18 @@ test(`Add and delete Customer from data file`,async({page})=>{
    await home.gotoHomePage();
 
 for (const user of testData){
+
+   await test.step(`Add Customer : ${user.FirstName} ${user.SecondName}`,async()=>{
      await home.addcustomer(user.FirstName, user.SecondName, user.PostCode);
-    
+    });
      //Check if this specific customer is in config.json for deletion
      const shoulddelete = config.customertobedelete.some (c=> c.FirstName === user.FirstName && c.SecondName === user.SecondName);
 
      if (shoulddelete) {
+      await test.step(`Delete Customer : ${user.FirstName} ${user.SecondName}`,async()=>{
        await home.deletecustomer(user.FirstName, user.SecondName);
-     }
-    
+      });
+     }  
     }
 });
 
